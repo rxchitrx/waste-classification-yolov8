@@ -1,0 +1,47 @@
+📦 WASTE CLASSIFICATION APP - QUICK SETUP
+==========================================
+
+✅ STEP 1: EXTRACT THE PROJECT
+   - Unzip the file you received
+   - Open Terminal (Mac) or Command Prompt (Windows)
+
+✅ STEP 2: RUN THE APP
+   
+   Mac/Linux:
+   ----------
+   cd "path/to/streamlit-detection-tracking - app"
+   chmod +x run_app.sh
+   ./run_app.sh
+   
+   Windows:
+   --------
+   cd "path\to\streamlit-detection-tracking - app"
+   python -m venv venv
+   venv\Scripts\activate
+   pip install -r requirements.txt
+   streamlit run app.py
+
+✅ STEP 3: OPEN IN BROWSER
+   - App opens automatically at http://localhost:8501
+   - If not, manually go to that URL
+
+✅ STEP 4: USE YOUR CAMERA
+   - Select "Webcam" in sidebar
+   - Choose your camera from dropdown
+   - Click "Detect Trash"
+
+📱 FOR iPHONE CAMERA:
+   - See IPHONE_SETUP.md for detailed instructions
+   - See README.md for complete documentation
+
+❓ NEED HELP?
+   - Check README.md for troubleshooting
+   - Make sure Python 3.8+ is installed
+   - Grant camera permissions when prompted
+
+🎯 REQUIREMENTS:
+   ✓ Python 3.8 or higher
+   ✓ Webcam or iPhone
+   ✓ Internet (for first-time package installation)
+
+Happy classifying! 🗑️♻️

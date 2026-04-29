@@ -21,7 +21,7 @@ WEBCAM = 'Webcam'
 #RTSP = 'RTSP'
 #YOUTUBE = 'YouTube'
 
-SOURCES_LIST = [IMAGE, WEBCAM]
+# Moved to after IP_CAMERA definition
 
 # Images config
 IMAGES_DIR = ROOT / 'images'
@@ -46,9 +46,14 @@ VIDEOS_DICT = {
 
 
 # ML Model config
-MODEL_DIR =  'C:/Users/MY PC/Desktop/yolov8/yolov8-streamlit-detection-tracking/weights'
-DETECTION_MODEL = MODEL_DIR+'yolov8 (1).pkl'
-#SEGMENTATION_MODEL = MODEL_DIR+'yolov8n-seg.pt'
+MODEL_DIR = ROOT / 'weights'
+# Use the custom trained model for waste detection
+DETECTION_MODEL = MODEL_DIR / 'best.pt'  # Changed from .pkl to .pt
+SEGMENTATION_MODEL = MODEL_DIR / 'yolov8n-seg.pt'
 
 # Webcam
 WEBCAM_PATH = 0
+
+# IP Camera (for iPhone streaming)
+IP_CAMERA = 'IP Camera'
+SOURCES_LIST = [IMAGE, WEBCAM, IP_CAMERA]

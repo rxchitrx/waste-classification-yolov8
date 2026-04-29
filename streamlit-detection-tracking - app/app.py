@@ -39,6 +39,24 @@ elif model_type == 'Segmentation':
 # Load Pre-trained ML Model
 try:
     model = helper.load_model(model_path)
+    
+    # Display model classes in sidebar
+    st.sidebar.header("🗑️ Detectable Waste Classes")
+    if hasattr(model, 'names'):
+        class_emojis = {
+            'plastic': '🥤',
+            'metal': '🥫',
+            'paper': '📄',
+            'glass': '🍾',
+            'cardboard': '📦',
+            'biodegradable': '🍎'
+        }
+        
+        with st.sidebar.expander("View All Classes", expanded=False):
+            for idx, name in model.names.items():
+                emoji = class_emojis.get(name.lower(), '🗑️')
+                st.write(f"{emoji} **{name.capitalize()}**")
+            st.caption(f"Total: {len(model.names)} waste categories")
 except Exception as ex:
     st.error(f"Unable to load model. Check the specified path: {model_path}")
     st.error(ex)
@@ -61,11 +79,11 @@ if source_radio == settings.IMAGE:
                 default_image_path = str(settings.DEFAULT_IMAGE)
                 default_image = PIL.Image.open(default_image_path)
                 st.image(default_image_path, caption="Default Image",
-                         use_column_width=True)
+                         use_container_width=True)
             else:
                 uploaded_image = PIL.Image.open(source_img)
                 st.image(source_img, caption="Uploaded Image",
-                         use_column_width=True)
+                         use_container_width=True)
         except Exception as ex:
             st.error("Error occurred while opening the image.")
             st.error(ex)
@@ -76,7 +94,7 @@ if source_radio == settings.IMAGE:
             default_detected_image = PIL.Image.open(
                 default_detected_image_path)
             st.image(default_detected_image_path, caption='Detected Image',
-                     use_column_width=True)
+                     use_container_width=True)
         else:
             if st.sidebar.button('Detect Objects'):
                 res = model.predict(uploaded_image,
@@ -85,17 +103,56 @@ if source_radio == settings.IMAGE:
                 boxes = res[0].boxes
                 res_plotted = res[0].plot()[:, :, ::-1]
                 st.image(res_plotted, caption='Detected Image',
-                         use_column_width=True)
+                         use_container_width=True)
                 try:
-                    with st.expander("Detection Results"):
-                        for box in boxes:
-                            st.write(box.data)
+                    # Count detections by class
+                    detected_classes = {}
+                    detection_details = []
+                    
+                    for box in boxes:
+                        # Get class ID and confidence
+                        class_id = int(box.cls[0])
+                        confidence_score = float(box.conf[0])
+                        class_name = model.names[class_id]
+                        
+                        # Count classes
+                        if class_name not in detected_classes:
+                            detected_classes[class_name] = 0
+                        detected_classes[class_name] += 1
+                        
+                        # Store details
+                        detection_details.append({
+                            'class': class_name,
+                            'confidence': confidence_score,
+                            'bbox': box.xyxy[0].tolist()
+                        })
+                    
+                    # Display summary
+                    with st.expander("📊 Detection Summary", expanded=True):
+                        if detected_classes:
+                            st.success(f"✅ Detected {len(boxes)} object(s) across {len(detected_classes)} class(es)")
+                            st.markdown("**Classes Detected:**")
+                            for class_name, count in detected_classes.items():
+                                emoji = {'plastic': '🥤', 'metal': '🥫', 'paper': '📄', 'glass': '🍾', 
+                                        'cardboard': '📦', 'biodegradable': '🍎'}.get(class_name.lower(), '🗑️')
+                                st.write(f"{emoji} **{class_name.capitalize()}**: {count} item(s)")
+                            
+                            st.markdown("---")
+                            st.markdown("**Detailed Results:**")
+                            for i, det in enumerate(detection_details, 1):
+                                st.write(f"{i}. **{det['class'].capitalize()}** - Confidence: {det['confidence']:.2%}")
+                        else:
+                            st.warning("No objects detected. Try lowering the confidence threshold.")
+                            
                 except Exception as ex:
-                    # st.write(ex)
                     st.write("No image is uploaded yet!")
+                    st.error(f"Error: {ex}")
 
 elif source_radio == settings.WEBCAM:
     helper.play_webcam(confidence, model)
+
+elif source_radio == settings.IP_CAMERA:
+    helper.play_ip_camera(confidence, model)
 
 else:
     st.error("Please select a valid source type!")
